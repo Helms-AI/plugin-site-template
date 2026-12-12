@@ -1,6 +1,6 @@
 # plugin-site-template
 
-Self-contained React + Vite + TypeScript static website template for `ryanhelms/marketplace` plugins, deployed to **Cloudflare Workers Static Assets** and built on **`@helms-ai/tokens`** and **`@helms-ai/ui`**.
+Self-contained React + Vite + TypeScript static website template for `Helms-AI/marketplace` plugins, deployed to **Cloudflare Workers Static Assets** and built on **`@helms-ai/tokens`** and **`@helms-ai/ui`**.
 
 ## Use Helms on another site
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Pointed the [site defaults](getting-started/overview.md) at Helms-AI/marketplace and retained the installed catalog identifier.
+
 - Scoped [Dependabot registry access](architecture/deployment.md) to npm directories configured for GitHub Packages.
 - Added [site enrollment steps](getting-started/design-system.md) for package access, app setup and publisher notifications.
 - Updated [package sync](architecture/deployment.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.
