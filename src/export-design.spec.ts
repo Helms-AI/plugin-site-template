@@ -62,8 +62,8 @@ describe('portable Helms assets', () => {
     expect(manifest).toEqual({
       profile,
       packages: {
-        '@ryanhelms/tokens': lock.packages['node_modules/@ryanhelms/tokens'].version,
-        '@ryanhelms/ui': lock.packages['node_modules/@ryanhelms/ui'].version,
+        '@helms-ai/tokens': lock.packages['node_modules/@helms-ai/tokens'].version,
+        '@helms-ai/ui': lock.packages['node_modules/@helms-ai/ui'].version,
       },
       sha256: Object.fromEntries(listed.map(file => [file, createHash('sha256').update(readFileSync(join(dir, file))).digest('hex')])),
     });

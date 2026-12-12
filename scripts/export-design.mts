@@ -6,17 +6,17 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { inlineCss, uiDir } from '@ryanhelms/ui/render.mjs';
+import { inlineCss, uiDir } from '@helms-ai/ui/render.mjs';
 import lock from '../package-lock.json' with { type: 'json' };
 
-const fonts = '@ryanhelms/ui/css/fonts.css';
-const tokens = '@ryanhelms/tokens/helms/index.css';
-const components = '@ryanhelms/ui/css/index.css';
+const fonts = '@helms-ai/ui/css/fonts.css';
+const tokens = '@helms-ai/tokens/helms/index.css';
+const components = '@helms-ai/ui/css/index.css';
 const sheets = {
   tokens: [fonts, tokens],
   site: [fonts, tokens, components],
-  react: [fonts, '@ryanhelms/tokens/index.css', components],
-  console: [fonts, tokens, components, '@ryanhelms/ui/css/console-kit.css'],
+  react: [fonts, '@helms-ai/tokens/index.css', components],
+  console: [fonts, tokens, components, '@helms-ai/ui/css/console-kit.css'],
 } as const;
 type Profile = keyof typeof sheets;
 interface ExportRequest {
@@ -30,7 +30,7 @@ interface Bundle {
 }
 interface Provenance {
   readonly profile: Profile;
-  readonly packages: Readonly<{ '@ryanhelms/tokens': string; '@ryanhelms/ui': string }>;
+  readonly packages: Readonly<{ '@helms-ai/tokens': string; '@helms-ai/ui': string }>;
   readonly sha256: Readonly<Record<string, string>>;
 }
 
@@ -62,8 +62,8 @@ function digest(bytes: Buffer): string {
 
 function build(profile: Profile): Bundle {
   const versions: Provenance['packages'] = {
-    '@ryanhelms/tokens': installed('@ryanhelms/tokens', dirname(packages.resolve('@ryanhelms/tokens/index.css'))),
-    '@ryanhelms/ui': installed('@ryanhelms/ui', dirname(uiDir('css'))),
+    '@helms-ai/tokens': installed('@helms-ai/tokens', dirname(packages.resolve('@helms-ai/tokens/index.css'))),
+    '@helms-ai/ui': installed('@helms-ai/ui', dirname(uiDir('css'))),
   };
   const css = sheets[profile].map((name) => inlineCss(packages.resolve(name))).join('\n');
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
