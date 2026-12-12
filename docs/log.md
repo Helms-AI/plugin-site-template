@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Scoped [Dependabot registry access](architecture/deployment.md) to npm directories configured for GitHub Packages.
 - Added [site enrollment steps](getting-started/design-system.md) for package access, app setup and publisher notifications.
 - Updated [package sync](architecture/deployment.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.
 - Updated [package setup](architecture/deployment.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.
