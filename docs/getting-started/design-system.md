@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-12T20:51:00Z"
-stale_after: "2027-06-12T20:51:00Z"
+  at: "2026-12-12T21:03:43Z"
+stale_after: "2027-06-12T21:03:43Z"
 ---
 
 # Use Helms on another site
@@ -19,7 +19,7 @@ stale_after: "2027-06-12T20:51:00Z"
 | App with a package build | Import the packages in the app's entry point | Update dependencies and the lockfile, then rebuild |
 | Static host or independent build | Export a directory and link one stylesheet | Generate the next directory and change the asset URLs |
 
-The [tokens package](https://github.com/ryanhelms/tokens) generates both themes from `tokens.json`. The [UI package](https://github.com/ryanhelms/ui) supplies fonts, CSS, HTML partials, behavior and React components. Put shared changes in those sources. Keep the product's mark, copy, routes and data with the product.
+The `@helms-ai/tokens` package generates both themes from `tokens.json`. The `@helms-ai/ui` package supplies fonts, CSS, HTML partials, behavior and React components. Put shared changes in those sources. Keep the product's mark, copy, routes and data with the product.
 
 ## Plugin sites
 
@@ -33,6 +33,15 @@ npm run sync:design -- --check ../plugin-forge/site ../plugin-forge/templates/si
 ```
 
 Review differences before a [design sync](overview.md#sync-the-shared-files). A newer package declaration can fail the comparison even when all six files match. Compare the lockfiles and [package workflow](../architecture/deployment.md) before changing versions. Preserve custom entry points and add local styles last.
+
+### Enroll a Helms-AI site in package updates
+
+Start with the current [package workflow](../architecture/deployment.md) on the default branch. Ask the organization owner to approve access for the new repository.
+
+1. Give Actions and Dependabot read access to the packages through their respective `PACKAGES_READ_TOKEN` secrets. Verify a clean install and build.
+2. Add the repository to the site sync app installation. For a public site, also select it for the `HELMS_SITE_APP_PRIVATE_KEY` organization secret. For a private site, provision that key as a repository Actions secret.
+3. On each relevant package publisher, append `Helms-AI/my-plugin` (using the actual repository name) to the comma-separated `PACKAGE_CONSUMER_REPOS` Actions variable. Keep the existing entries.
+4. Check the next `sync-ryanhelms-deps` run, review any pull request and confirm the deployed revision in `/version.json` after the update reaches `main`.
 
 ## Applications with a package build
 
