@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import siteConfig from '../plugin.site.json';
+import config from '../plugin.site.json';
+import deploy from '../deploy.config.json';
 import { resolveVersionMeta } from '../scripts/resolve-version.mjs';
 
 const TEST_META = {
@@ -10,11 +12,18 @@ const TEST_META = {
   tag: 'v1.4.2',
   commit: 'abc1234',
   builtAt: '2026-12-10T18:00:00Z',
-  marketplace: 'ryanhelms/marketplace',
+  marketplace: 'Helms-AI/marketplace',
   source: 'plugin.json',
 };
 
 describe('Plugin site template', () => {
+  it('separates the GitHub marketplace from the installed catalog identifier', () => {
+    for (const source of [config, deploy]) {
+      expect(source.marketplace).toBe('Helms-AI/marketplace');
+      expect(source.marketplaceAlias).toBe('ryanhelms');
+    }
+  });
+
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
   });

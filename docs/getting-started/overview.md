@@ -6,13 +6,15 @@ status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-12T20:25:00Z"
-stale_after: "2027-06-12T20:25:00Z"
+  at: "2026-12-12T22:10:00Z"
+stale_after: "2027-06-12T22:10:00Z"
 ---
 
 # Template Overview
 
-`plugin-site-template` is the canonical static website shell for every `ryanhelms/marketplace` plugin. Every deployed plugin site shares the same Helms Operator Console design system and verifiable documentation browser while staying zero-backend static HTML/JS/CSS on Cloudflare Workers Static Assets.
+Use `Helms-AI/marketplace` as the GitHub repository and preserve `ryanhelms` as the installed catalog alias.
+
+`plugin-site-template` is the canonical static website shell for every `Helms-AI/marketplace` plugin. Every deployed plugin site shares the same Helms Operator Console design system and verifiable documentation browser while staying zero-backend static HTML/JS/CSS on Cloudflare Workers Static Assets.
 
 ## Shared Package Stack
 
