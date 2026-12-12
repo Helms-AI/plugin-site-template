@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Updated the [deployment workflow](architecture/deployment.md) and its generator to keep `Helms-AI/plugin-site-template` exempt from Cloudflare deployment.
 - Fixed mobile deep links under wrapped navigation and breadcrumbs. Compact navigation keeps full labels and touch targets, and scrolling cancels the pending font adjustment.
 - Aligned the template with the Helms website design packages, local fonts and license notices. Documented the six shared files, `sync:design` checks and write mode in the [Template Overview](getting-started/overview.md).
 - Updated [Deployment Architecture](architecture/deployment.md) to cover dependency lookup failures, verified GitHub App pushes and pull request fallback.

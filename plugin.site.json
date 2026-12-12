@@ -6,7 +6,7 @@
   "summary": "React, Vite, @ryanhelms/ui, @ryanhelms/docs OKF 0.2 knowledge browser, and shared rulebook rules wired for automated deploys.",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
-  "repository": "https://github.com/ryanhelms/plugin-site-template",
+  "repository": "https://github.com/Helms-AI/plugin-site-template",
   "license": "MIT",
   "customDomain": "",
   "harnesses": [
@@ -63,7 +63,7 @@
     {
       "kind": "deploy",
       "name": "deploy-site.yml",
-      "summary": "Deploys version-tagged Cloudflare static assets on push to main."
+      "summary": "Builds the template and deploys configured sites to Cloudflare on push to main."
     }
   ],
   "quickstart": [

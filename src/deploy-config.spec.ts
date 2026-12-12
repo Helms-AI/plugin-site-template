@@ -2,11 +2,31 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { configureDeploy, renderDependabotConfig, renderLocalSyncDepsWorkflow } from '../scripts/configure-deploy.mjs';
+import {
+  configureDeploy,
+  renderDependabotConfig,
+  renderLocalDeployWorkflow,
+  renderLocalSyncDepsWorkflow,
+} from '../scripts/configure-deploy.mjs';
 import { setupGithubDeploy } from '../scripts/setup-github-deploy.mjs';
 import { parseDependabotSecretRefs, validateDeployConfig } from '../scripts/validate-deploy-config.mjs';
 
 describe('Local deployment configuration and validation', () => {
+  it.each(['.', 'site'])('allows template validation but skips both Cloudflare steps for %s', (sitePath: string) => {
+    const lines = renderLocalDeployWorkflow({ sitePath }).split('\n').map((line) => line.trim());
+    const validator = sitePath === '.'
+      ? 'node scripts/validate-deploy-config.mjs'
+      : 'node site/scripts/validate-deploy-config.mjs --site-dir site';
+    const guard = lines.indexOf('if [ "$GITHUB_REPOSITORY" = "Helms-AI/plugin-site-template" ]; then');
+    expect(guard).toBeGreaterThan(-1);
+    expect(lines.slice(guard + 1, guard + 5)).toEqual([`${validator} --allow-template`, 'else', validator, 'fi']);
+    for (const step of ['Verify Cloudflare deployment secrets on main', 'Deploy to Cloudflare Workers Static Assets']) {
+      expect(lines[lines.indexOf(`- name: ${step}`) + 1]).toBe(
+        "if: github.event_name != 'pull_request' && github.repository != 'Helms-AI/plugin-site-template'",
+      );
+    }
+  });
+
   it('blocks unconfigured templated placeholders unless --allow-template is set', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'site-unconfigured-'));
     try {

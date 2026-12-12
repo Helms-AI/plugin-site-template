@@ -6,8 +6,8 @@ status: stable
 tags: [architecture, cloudflare, ci, provenance]
 generated:
   by: "process:codex"
-  at: "2026-12-12T16:16:30Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-12T18:51:59Z"
+stale_after: "2027-06-12T18:51:59Z"
 ---
 
 # Deployment Architecture
@@ -16,6 +16,8 @@ Every plugin repository owns its own self-contained workflows under `.github/wor
 
 1. **`deploy-site.yml`** — Installs dependencies, runs `validate-deploy-config.mjs` (config parity + `@ryanhelms/docs/check` OKF 0.2 conformance + loose-doc CI gate), checks `.rules/sync.mjs --check`, builds Vite static assets, verifies `/version.json` + `/docs.json` + `/docs-index.json` + `/llms.txt`, and deploys via `wrangler deploy` on push to `main`.
 2. **`sync-ryanhelms-deps.yml`** checks the site's `@ryanhelms/*` dependencies on a `ryanhelms-package-published` dispatch, on the daily schedule and on manual runs. A failed registry lookup stops the sync before it edits manifests. The workflow refreshes lockfiles and runs the available typecheck, test and build scripts. A direct push requires successful verification, direct mode and a GitHub App token. Other updates go through a pull request.
+
+In `Helms-AI/plugin-site-template`, the deployment workflow validates with `--allow-template` and builds the site. It skips the Cloudflare secret check and deployment on every event. Sites created from the template still require full configuration.
 
 The dependency workflow handles published packages. Use the template's [local design sync](../getting-started/overview.md) for changes to the shared React components, CSS and design test. The site build emits local WOFF2 files and their font licenses alongside its JavaScript and CSS.
 
