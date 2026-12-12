@@ -1,13 +1,13 @@
 ---
 type: Overview
 title: Template Overview
-description: Shared React + Vite + Cloudflare Workers Static Assets template built on @ryanhelms/tokens, @ryanhelms/ui, and @ryanhelms/docs.
+description: Shared React + Vite + Cloudflare Workers Static Assets template built on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs.
 status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-12T16:24:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-12T20:25:00Z"
+stale_after: "2027-06-12T20:25:00Z"
 ---
 
 # Template Overview
@@ -18,9 +18,9 @@ stale_after: "2027-06-12T00:00:00Z"
 
 | Package | Responsibility |
 | :--- | :--- |
-| `@ryanhelms/tokens` | Design tokens (`--bg-*`, `--text-*`, `--accent*`, `--font-*`) for dark and light themes |
-| `@ryanhelms/ui` | Single standard atomic components package (`atoms/`, `molecules/`, `organisms/`, `templates/` including `PluginSiteTemplate`) |
-| `@ryanhelms/docs` | OKF 0.2 compiler, Vite plugin, CI hygiene validator, and Web 3.0 Knowledge Browser (`/docs`, `/docs/graph` interactive force graph, collapsible/pinnable per-URL rails, `⌘K` BM25 search) |
+| `@helms-ai/tokens` | Design tokens (`--bg-*`, `--text-*`, `--accent*`, `--font-*`) for dark and light themes |
+| `@helms-ai/ui` | Single standard atomic components package (`atoms/`, `molecules/`, `organisms/`, `templates/` including `PluginSiteTemplate`) |
+| `@helms-ai/docs` | OKF 0.2 compiler, Vite plugin, CI hygiene validator, and Web 3.0 Knowledge Browser (`/docs`, `/docs/graph` interactive force graph, collapsible/pinnable per-URL rails, `⌘K` BM25 search) |
 
 ## Stock and guide sites
 
@@ -42,10 +42,10 @@ Both modes use the default docs fleet directory. Pass `fleet={[]}` to `GuideSite
 Plugin sites use the same published design packages as [ryanhelms/website](https://github.com/ryanhelms/website). Keep the following imports in order in `src/main.tsx`. The UI index includes the reset and reduced-motion rules.
 
 ```ts
-import '@ryanhelms/ui/css/fonts.css';
-import '@ryanhelms/tokens/index.css';
-import '@ryanhelms/ui/css/index.css';
-import '@ryanhelms/docs/styles.css';
+import '@helms-ai/ui/css/fonts.css';
+import '@helms-ai/tokens/index.css';
+import '@helms-ai/ui/css/index.css';
+import '@helms-ai/docs/styles.css';
 import './styles/site.css';
 ```
 
@@ -75,7 +75,7 @@ The command compares these six files relative to each site root.
 - `src/styles/site.css`
 - `src/DesignSystem.spec.ts`
 
-It also checks the dependency ranges for `@ryanhelms/tokens`, `@ryanhelms/ui` and `@ryanhelms/docs`, the stylesheet order and the font license imports. Reconcile package and entry point differences before running `--write`.
+It also checks the dependency ranges for `@helms-ai/tokens`, `@helms-ai/ui` and `@helms-ai/docs`, the stylesheet order and the font license imports. Reconcile package and entry point differences before running `--write`.
 
 Write mode checks all targets before copying. It can create missing files. To replace an existing file, the file must be clean in Git and match a previous template revision at that path. The command leaves package manifests, lockfiles, `src/main.tsx`, product content and deployment settings untouched. Repeat the check after syncing and run the site's typecheck, tests and build.
 

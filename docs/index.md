@@ -10,4 +10,4 @@ okf_version: "0.2"
 
 ## Architecture
 
-- [Architecture](architecture/index.md) — Shared `@ryanhelms/ui` + `@ryanhelms/docs` static deployment design
+- [Architecture](architecture/index.md) — Shared `@helms-ai/ui` + `@helms-ai/docs` static deployment design

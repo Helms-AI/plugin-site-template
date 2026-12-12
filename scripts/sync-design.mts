@@ -50,7 +50,7 @@ function packages(root: string): Map<string, string> {
   const deps = new Map<string, string>();
   const entries: readonly [string, unknown][] = Object.entries(pkg.dependencies);
   for (const [name, value] of entries) {
-    if (/^@ryanhelms\/(ui|tokens|docs)$/.test(name) && typeof value === 'string') deps.set(name, value);
+    if (/^@helms-ai\/(ui|tokens|docs)$/.test(name) && typeof value === 'string') deps.set(name, value);
   }
   return deps;
 }
@@ -62,7 +62,7 @@ function imports(root: string): string[] {
   // Permit product styles after the five shared sheets, keeping the license imports in order.
   let sheets = 0;
   return paths.filter((name) =>
-    name.endsWith('.css') ? ++sheets <= 5 : name.startsWith('@ryanhelms/ui/css/fonts/OFL-'),
+    name.endsWith('.css') ? ++sheets <= 5 : name.startsWith('@helms-ai/ui/css/fonts/OFL-'),
   );
 }
 

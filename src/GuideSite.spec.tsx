@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { docsHref, type DocsVirtualModule } from '@ryanhelms/docs';
+import { docsHref, type DocsVirtualModule } from '@helms-ai/docs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import docs from 'virtual:plugin-docs';
 import config from '../plugin.site.json';

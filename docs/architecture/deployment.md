@@ -1,21 +1,21 @@
 ---
 type: Architecture
 title: Deployment Architecture
-description: How plugin websites resolve versions, validate OKF documentation, sync @ryanhelms/* dependencies, and publish static endpoints to Cloudflare.
+description: How plugin websites resolve versions, validate OKF documentation, sync @helms-ai/* dependencies, and publish static endpoints to Cloudflare.
 status: stable
 tags: [architecture, cloudflare, ci, provenance]
 generated:
   by: "process:codex"
-  at: "2026-12-12T18:51:59Z"
-stale_after: "2027-06-12T18:51:59Z"
+  at: "2026-12-12T20:25:00Z"
+stale_after: "2027-06-12T20:25:00Z"
 ---
 
 # Deployment Architecture
 
 Every plugin repository owns its own self-contained workflows under `.github/workflows/`:
 
-1. **`deploy-site.yml`** — Installs dependencies, runs `validate-deploy-config.mjs` (config parity + `@ryanhelms/docs/check` OKF 0.2 conformance + loose-doc CI gate), checks `.rules/sync.mjs --check`, builds Vite static assets, verifies `/version.json` + `/docs.json` + `/docs-index.json` + `/llms.txt`, and deploys via `wrangler deploy` on push to `main`.
-2. **`sync-ryanhelms-deps.yml`** checks the site's `@ryanhelms/*` dependencies on a `ryanhelms-package-published` dispatch, on the daily schedule and on manual runs. A failed registry lookup stops the sync before it edits manifests. The workflow refreshes lockfiles and runs the available typecheck, test and build scripts. A direct push requires successful verification, direct mode and a GitHub App token. Other updates go through a pull request.
+1. **`deploy-site.yml`** — Installs dependencies, runs `validate-deploy-config.mjs` (config parity + `@helms-ai/docs/check` OKF 0.2 conformance + loose-doc CI gate), checks `.rules/sync.mjs --check`, builds Vite static assets, verifies `/version.json` + `/docs.json` + `/docs-index.json` + `/llms.txt`, and deploys via `wrangler deploy` on push to `main`.
+2. **`sync-ryanhelms-deps.yml`** checks the site's `@helms-ai/*` dependencies on a `ryanhelms-package-published` dispatch, on the daily schedule and on manual runs. A failed registry lookup stops the sync before it edits manifests. The workflow refreshes lockfiles and runs the available typecheck, test and build scripts. A direct push requires successful verification, direct mode and a GitHub App token. Other updates go through a pull request.
 
 In `Helms-AI/plugin-site-template`, the deployment workflow validates with `--allow-template` and builds the site. It skips the Cloudflare secret check and deployment on every event. Sites created from the template still require full configuration.
 

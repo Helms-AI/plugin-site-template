@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Updated [package setup](architecture/deployment.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.
+
 - Added [design system adoption instructions](getting-started/design-system.md) and `design:export` for sites that serve static assets.
 - Updated the [deployment workflow](architecture/deployment.md) and its generator to keep `Helms-AI/plugin-site-template` exempt from Cloudflare deployment.
 - Fixed mobile deep links under wrapped navigation and breadcrumbs. Compact navigation keeps full labels and touch targets, and scrolling cancels the pending font adjustment.

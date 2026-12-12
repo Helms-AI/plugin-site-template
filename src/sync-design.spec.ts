@@ -62,14 +62,14 @@ describe('template design sync', () => {
     const root = site();
     const main = join(root, 'src/main.tsx');
     const pkg = join(root, 'package.json');
-    const old = readFileSync(pkg, 'utf8').replace('@ryanhelms/ui', 'missing-ui');
+    const old = readFileSync(pkg, 'utf8').replace('@helms-ai/ui', 'missing-ui');
     writeFileSync(pkg, old);
     const lines = readFileSync(main, 'utf8').split('\n');
     lines.splice(0, 2, ...lines.slice(0, 2).reverse());
     writeFileSync(main, lines.join('\n'));
     const check = run('--write', first, root);
     expect(check.status).toBe(1);
-    expect(check.stdout).toContain('@ryanhelms/ui');
+    expect(check.stdout).toContain('@helms-ai/ui');
     expect(check.stdout).toContain('src/main.tsx');
     expect(readFileSync(pkg, 'utf8')).toBe(old);
     expect(existsSync(join(first, style))).toBe(false);
