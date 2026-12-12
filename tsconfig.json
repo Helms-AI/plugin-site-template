@@ -19,5 +19,5 @@
     "skipLibCheck": true,
     "types": ["vite/client", "vitest/globals"]
   },
-  "include": ["src", "scripts/sync-design.mts", "vite.config.ts"]
+  "include": ["src", "scripts/sync-design.mts", "scripts/export-design.mts", "vite.config.ts"]
 }

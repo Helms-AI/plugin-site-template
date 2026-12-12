@@ -21,6 +21,7 @@
     "setup:github": "node scripts/setup-github-deploy.mjs",
     "sync:deps": "node scripts/sync-ryanhelms-deps.mjs",
     "sync:design": "node scripts/sync-design.mts",
+    "design:export": "node scripts/export-design.mts",
     "deploy": "npm run validate:deploy && npm run build && wrangler deploy"
   },
   "dependencies": {

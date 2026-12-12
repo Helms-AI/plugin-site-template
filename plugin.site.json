@@ -56,6 +56,11 @@
       "summary": "Check local consumer sites for design drift and update the six managed files with --write."
     },
     {
+      "kind": "tool",
+      "name": "design:export",
+      "summary": "Export versioned Helms styles, fonts, licenses and a theme switch for sites without a package build."
+    },
+    {
       "kind": "rules",
       "name": "plugin-site-rulebook-hub",
       "summary": "Preinstalled .rules/ synced to shared docs-parity, pre-commit, UI, and deploy rules."

@@ -1,0 +1,97 @@
+---
+type: Guide
+title: Use Helms on another site
+description: Choose a plugin scaffold, import Helms packages, or export browser assets for a static host.
+status: stable
+tags: [design-system, adoption, fonts, templates]
+generated:
+  by: "process:codex"
+  at: "2026-12-12T20:31:00Z"
+stale_after: "2027-06-12T20:31:00Z"
+---
+
+# Use Helms on another site
+
+| Target | Start here | How updates arrive |
+| --- | --- | --- |
+| New plugin | Generate the site with Plugin Forge or use this template | Package workflows and the [six shared files](overview.md#sync-the-shared-files) |
+| Existing plugin | Compare its `site/` against the template | Check package versions separately from the shared files |
+| App with a package build | Import the packages in the app's entry point | Update dependencies and the lockfile, then rebuild |
+| Static host or independent build | Export a directory and link one stylesheet | Generate the next directory and change the asset URLs |
+
+The [tokens package](https://github.com/ryanhelms/tokens) generates both themes from `tokens.json`. The [UI package](https://github.com/ryanhelms/ui) supplies fonts, CSS, HTML partials, behavior and React components. Put shared changes in those sources. Keep the product's mark, copy, routes and data with the product.
+
+## Plugin sites
+
+Use the [stock page or guide extension](overview.md#stock-and-guide-sites) and [configure deployment](configuration.md) for the new plugin. The template uses `@ryanhelms/docs` for the browser, search and documentation build. Keep `src/main.tsx` and its license links, the site's `App.tsx`, package files and configuration under the site's control.
+
+For existing sites, run from the canonical template checkout with Node 24. Pass the site directories explicitly. The Forge scaffold and Forge's own site are separate targets.
+
+```sh
+npm run sync:design -- --check ../my-plugin/site
+npm run sync:design -- --check ../plugin-forge/site ../plugin-forge/templates/site
+```
+
+Review differences before a [design sync](overview.md#sync-the-shared-files). A newer package declaration can fail the comparison even when all six files match. Compare the lockfiles and [package workflow](../architecture/deployment.md) before changing versions. Preserve custom entry points and add local styles last.
+
+## Applications with a package build
+
+Use the versions in the template's `package-lock.json` for a reproducible starting point. Set the following in the consuming project's `.npmrc`. Keep the variable reference literal. Supply a package reader through the environment for installation only.
+
+```ini
+@ryanhelms:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+For example, the following installs the Helms v3 package lines in an npm project.
+
+```sh
+NODE_AUTH_TOKEN=$(gh auth token) npm install @ryanhelms/tokens@^0.15.0 @ryanhelms/ui@^0.19.0
+```
+
+For a React 19 app using Vite, import these sheets before local styles. Use the React components exported by `@ryanhelms/ui`. The 0.19 components still read some compatibility variables from `tokens/index.css`, including control sizes and density. Follow the [entry point](https://github.com/Helms-AI/plugin-site-template/blob/main/src/main.tsx) for the three license imports and links.
+
+```ts
+import '@ryanhelms/ui/css/fonts.css';
+import '@ryanhelms/tokens/index.css';
+import '@ryanhelms/ui/css/index.css';
+```
+
+CSS-only builds use `@ryanhelms/tokens/helms/index.css` in the middle. For a console, add `@ryanhelms/ui/css/console-kit.css` after the UI index. To keep an existing reset and page layout, start with the fonts and native tokens alone.
+
+The static build at [helms.ai](https://github.com/ryanhelms/website/blob/main/scripts/build.mjs) uses `inlineCss`, `renderHtml` and `uiDir` from `@ryanhelms/ui/render.mjs`. It copies the fonts and licenses alongside the inlined styles and renders its own content. Keep generated files in sync through that site's build.
+
+## Browser assets without npm on the target
+
+Run in this template checkout with Node 24. Only the builder needs GitHub Packages access. Choose an existing directory served by the target site.
+
+```sh
+NODE_AUTH_TOKEN=$(gh auth token) npm ci
+npm run design:export -- --write site /path/to/site/public
+npm run design:export -- --check site /path/to/site/public
+```
+
+Choose one CSS profile. All include self-hosted Geist, Geist Mono and Space Grotesk, their SIL licenses and both themes.
+
+| Profile | Contents |
+| --- | --- |
+| `tokens` | Variables and font faces for gradual adoption without global UI rules |
+| `site` | Native tokens and the page CSS, including the reset, focus styles and reduced motion |
+| `react` | Page CSS with the React compatibility variables. The application still builds its own React components and CSS modules. |
+| `console` | Page CSS followed by the console kit |
+
+Use the printed stylesheet link in the page head before product styles. Its path assumes the output directory is served at `/`. For `public/assets` served at `/assets/`, prefix the bundle name with `/assets/`. The following example uses `BUNDLE` in place of the printed directory name.
+
+```html
+<link rel="stylesheet" href="/assets/BUNDLE/helms.css">
+<script defer src="/assets/BUNDLE/theme-toggle.js"></script>
+```
+
+The script is optional. A page with its own theme controller can set `data-theme="light"` or `data-theme="dark"` on `<html>`. To use the included controller, give it a button such as `<button type="button" class="btn" data-theme-toggle>Light</button>`. Dark is the default. A site can use markup such as `<a class="btn primary" href="/docs">Read the docs</a>` with the page CSS.
+
+### Updates and verification
+
+- The exporter hashes the profile, installed package versions and asset checksums in `helms.json` to name the directory. It checks installed versions against the template lockfile. Only serve the browser assets, keeping package credentials and build sources private.
+- The default mode is `--check`. Exit 0 means the expected files match, 1 means that bundle is absent and 2 indicates a conflict or error. `--write` creates a new directory or verifies a matching one. It leaves existing pages, customized files and older releases untouched.
+- After updating the template packages, export again, switch the links together and check the served URLs. Retain the previous directory for rollback until old references expire. A file check cannot verify the host page's links.
+- Test narrow and wide layouts, keyboard focus, reduced motion and both themes. Verify local font requests, license files, links, metadata and the accessibility tree. Run the target's own build and tests before release.
