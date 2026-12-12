@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Added [design system adoption instructions](getting-started/design-system.md) and `design:export` for sites that serve static assets.
 - Updated the [deployment workflow](architecture/deployment.md) and its generator to keep `Helms-AI/plugin-site-template` exempt from Cloudflare deployment.
 - Fixed mobile deep links under wrapped navigation and breadcrumbs. Compact navigation keeps full labels and touch targets, and scrolling cancels the pending font adjustment.
 - Aligned the template with the Helms website design packages, local fonts and license notices. Documented the six shared files, `sync:design` checks and write mode in the [Template Overview](getting-started/overview.md).

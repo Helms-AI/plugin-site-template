@@ -2,6 +2,16 @@
 
 Self-contained React + Vite + TypeScript static website template for `ryanhelms/marketplace` plugins, deployed to **Cloudflare Workers Static Assets** and built on **`@ryanhelms/tokens`** and **`@ryanhelms/ui`**.
 
+## Use Helms on another site
+
+Start with the [design system guide](docs/getting-started/design-system.md). Plugin sites share the React template. Other applications can import the packages directly. For a site without a package build, run the following from this checkout after `npm ci` with Node 24 and GitHub Packages access.
+
+```sh
+npm run design:export -- --write site /path/to/site/public
+```
+
+The command prints a stylesheet link and creates a versioned directory with local fonts, licenses and an optional theme switch. It leaves the site's pages and previous versions intact.
+
 ## What is built directly into the template
 
 - **Self-contained local GitHub Actions workflows:** `.github/workflows/deploy-site.yml` and `.github/workflows/sync-ryanhelms-deps.yml` live directly in each repo (no external marketplace deploy workflow indirection).
