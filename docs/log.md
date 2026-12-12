@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Updated [package sync](architecture/deployment.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.
 - Updated [package setup](architecture/deployment.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.
 
 - Added [design system adoption instructions](getting-started/design-system.md) and `design:export` for sites that serve static assets.
