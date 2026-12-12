@@ -29,6 +29,8 @@ For published guides, add entries to `command-examples.json` beside `plugin.site
 
 For grouped commands, prefix the displayed subcommand with its group and a space. Use `mcp:` before a bare tool name when it shares a table label with a shell command. Set `inline` to true on an explicit pair to mark a one-word command in prose. Check the corresponding task and arguments against the plugin source.
 
+When a block contains several independently useful operations, add `steps` to its catalog entry. Each step needs the original `command` and a matching `harnessPrompt`. The selector preserves the full example and lets readers copy one operation. Keep scripts, shell continuations and dependent setup together.
+
 ## Plugin sites
 
 Use the [stock page or guide extension](overview.md#stock-and-guide-sites) and [configure deployment](configuration.md) for the new plugin. The template uses `@helms-ai/docs` for the browser, search and documentation build. Keep `src/main.tsx` and its license links, the site's `App.tsx`, package files and configuration under the site's control.
