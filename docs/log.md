@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Made [harness-first command examples](getting-started/design-system.md#write-harness-first-examples) the default in the site template and documentation.
+
 - Pointed the [site defaults](getting-started/overview.md) at Helms-AI/marketplace and retained the installed catalog identifier.
 
 - Scoped [Dependabot registry access](architecture/deployment.md) to npm directories configured for GitHub Packages.

@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-12T21:03:43Z"
-stale_after: "2027-06-12T21:03:43Z"
+  at: "2026-12-12T23:15:00Z"
+stale_after: "2027-06-12T23:15:00Z"
 ---
 
 # Use Helms on another site
@@ -20,6 +20,14 @@ stale_after: "2027-06-12T21:03:43Z"
 | Static host or independent build | Export a directory and link one stylesheet | Generate the next directory and change the asset URLs |
 
 The `@helms-ai/tokens` package generates both themes from `tokens.json`. The `@helms-ai/ui` package supplies fonts, CSS, HTML partials, behavior and React components. Put shared changes in those sources. Keep the product's mark, copy, routes and data with the product.
+
+## Write harness-first examples
+
+Each installer and quickstart needs a `harnessPrompt` with a concrete request for its exact `command`. Use `CommandExample` on interactive pages and update the prompt whenever a choice changes the command. **Ask your harness** opens first. **CLI** preserves the original command. **MCP** identifies a tool or protocol request. Include only verified equivalents.
+
+For published guides, add entries to `command-examples.json` beside `plugin.site.json`. Use the exact trimmed code as the key and the request as the value. For a tool with a CLI equivalent, supply an object with `harnessPrompt`, `command` and `mcp`. Describe each step in order, including dry runs and approval limits. Check inline references, tables, installation notes and lazy documentation as well as shell blocks. Keep output, configuration and source listings out of command tabs. Test keyboard selection, copy, deep links and narrow layouts.
+
+For grouped commands, prefix the displayed subcommand with its group and a space. Use `mcp:` before a bare tool name when it shares a table label with a shell command. Set `inline` to true on an explicit pair to mark a one-word command in prose. Check the corresponding task and arguments against the plugin source.
 
 ## Plugin sites
 
