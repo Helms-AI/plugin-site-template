@@ -6,8 +6,8 @@ status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-13T15:00:00Z"
-stale_after: "2027-06-13T15:00:00Z"
+  at: "2026-12-13T22:08:00Z"
+stale_after: "2027-06-13T22:08:00Z"
 ---
 
 # Template Overview
@@ -43,7 +43,7 @@ Both modes use the default docs fleet directory. Pass `fleet={[]}` to `GuideSite
 
 ## Helms design system
 
-Plugin sites use the same published design packages as [ryanhelms/website](https://github.com/ryanhelms/website). Keep the following imports in order in `src/main.tsx`. The UI index includes the reset and reduced-motion rules.
+Plugin sites use the same published design packages as [Helms-AI/website](https://github.com/Helms-AI/website). Keep the following imports in order in `src/main.tsx`. The UI index includes the reset and reduced-motion rules.
 
 ```ts
 import '@helms-ai/ui/css/fonts.css';
