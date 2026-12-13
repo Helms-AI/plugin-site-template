@@ -5,9 +5,9 @@ description: Replace templated placeholders with repo-specific values, mount pro
 status: stable
 tags: [configuration, deploy, mounts, okf]
 generated:
-  by: plugin-forge/0.4.0
-  at: "2026-12-10T21:00:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  by: "process:codex"
+  at: "2026-12-13T20:42:00Z"
+stale_after: "2027-06-13T20:42:00Z"
 ---
 
 # Deployment Configuration
@@ -19,6 +19,10 @@ npm run configure:deploy -- \
   --name my-plugin \
   --domain my-plugin.helms.ai
 ```
+
+The configurator copies the site package name and version into existing `package-lock.json` and `npm-shrinkwrap.json` files in the site directory. It updates the top level and the root entry in the `packages` map when present. It preserves locked dependencies and leaves missing lockfiles absent.
+
+Dry runs leave all files untouched. Callers of `configureDeploy` can supply a `canWrite` callback that receives each absolute output path. Returning false skips that file. Protecting the site’s `package.json` also skips both lockfiles.
 
 ## Read-Only Plugin Asset Mounts
 

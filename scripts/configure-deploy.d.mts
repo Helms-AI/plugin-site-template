@@ -14,6 +14,7 @@ export interface ConfigureDeployOptions {
   orgDepDirs?: string[];
   commitMode?: string;
   dryRun?: boolean;
+  canWrite?: (absolutePath: string) => boolean;
 }
 
 export interface RulebookSubscription {

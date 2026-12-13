@@ -1,3 +1,4 @@
+import siteConfig from '../plugin.site.json';
 import type { RulebookSubscription } from '../scripts/configure-deploy.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -99,6 +100,43 @@ describe('Local deployment configuration and validation', () => {
     });
     expect(res.ok).toBe(true);
     expect(res).not.toHaveProperty('vault');
+  });
+
+  it('aligns existing npm roots only when allowed and preserves locked dependencies', () => {
+    const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-lock-'));
+    try {
+      for (const name of ['deploy.config.json', 'wrangler.jsonc', 'plugin.site.json', 'package.json', '.npmrc', 'index.html']) {
+        fs.copyFileSync(path.join(process.cwd(), name), path.join(siteDir, name));
+      }
+      const options = { siteDir, repoRoot: siteDir, pluginName: 'demo', repository: 'https://github.com/Helms-AI/demo' };
+      const lock = path.join(siteDir, 'package-lock.json');
+      const shrinkwrap = path.join(siteDir, 'npm-shrinkwrap.json');
+      const dep = { name: 'example', version: '1.2.3', integrity: 'fixture' };
+      const root = { name: 'old', version: '0.0.1', dependencies: { example: '^1' } };
+      const modern = { lockfileVersion: 3, packages: { '': root, 'node_modules/example': dep } };
+      const legacy = { lockfileVersion: 1, dependencies: { example: dep } };
+      fs.writeFileSync(lock, JSON.stringify(modern));
+      fs.writeFileSync(shrinkwrap, JSON.stringify(legacy));
+      configureDeploy({ ...options, dryRun: true });
+      expect(fs.readFileSync(lock, 'utf8')).toBe(JSON.stringify(modern));
+      configureDeploy({ ...options, canWrite: (file) => file !== path.join(siteDir, 'package.json') });
+      expect(fs.readFileSync(lock, 'utf8')).toBe(JSON.stringify(modern));
+      const result = configureDeploy({ ...options, canWrite: (file) => file !== shrinkwrap });
+      expect(result.filesUpdated).toContain('package-lock.json');
+      expect(result.filesUpdated).not.toContain('npm-shrinkwrap.json');
+      expect(fs.readFileSync(shrinkwrap, 'utf8')).toBe(JSON.stringify(legacy));
+      const identity = { name: 'demo-site', version: siteConfig.version };
+      expect(JSON.parse(fs.readFileSync(lock, 'utf8'))).toEqual({
+        ...modern, ...identity, packages: { ...modern.packages, '': { ...root, ...identity } },
+      });
+      expect(configureDeploy(options).filesUpdated).not.toContain('package-lock.json');
+      expect(JSON.parse(fs.readFileSync(shrinkwrap, 'utf8'))).toEqual({ ...legacy, ...identity });
+      fs.unlinkSync(shrinkwrap);
+      configureDeploy(options);
+      expect(fs.existsSync(shrinkwrap)).toBe(false);
+    } finally {
+      fs.rmSync(siteDir, { recursive: true, force: true });
+    }
   });
 
   it('configures templated files to repo-specific values, writes native GitHub settings, and passes strict validation', () => {
