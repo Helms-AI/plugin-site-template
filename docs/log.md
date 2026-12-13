@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Updated GitHub links and setup examples for the repositories now owned by Helms-AI. The installed marketplace alias remains `ryanhelms`.
+
 - Updated [deployment configuration](getting-started/configuration.md) to align existing npm lockfiles with the site package and respect protected paths.
 - Added a read-only [design sync report](getting-started/overview.md#sync-the-shared-files) for Plugin Forge with template revision, file hashes and local differences.
 - Switched the [project and site](getting-started/overview.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
@@ -36,7 +38,7 @@
 ## 2026-12-11
 
 - Upgraded `@ryanhelms/docs` (`^0.3.1`), `@ryanhelms/ui` (`^0.18.1`), and `@ryanhelms/tokens` (`^0.14.1`), and updated `renderLocalSyncDepsWorkflow` in `scripts/configure-deploy.mjs` (plus `.github/workflows/sync-ryanhelms-deps.yml`) to default `commitMode` to `direct` with GitHub App token minting and verified-build PR fallback.
-- Updated [Deployment & Sync](architecture/deployment.md), `scripts/configure-deploy.mjs`, and `.github/workflows/sync-ryanhelms-deps.yml` to reference the standalone `@ryanhelms/*` package repositories (`ryanhelms/tokens`, `ryanhelms/ui`, `ryanhelms/docs`, `ryanhelms/okf`) instead of the retiring `ryanhelms/marketplace-source` repo.
+- Updated [Deployment & Sync](architecture/deployment.md), `scripts/configure-deploy.mjs`, and `.github/workflows/sync-ryanhelms-deps.yml` to reference the standalone `@ryanhelms/*` package repositories (`Helms-AI/tokens`, `Helms-AI/ui`, `Helms-AI/docs`, `Helms-AI/okf`) instead of the retiring `ryanhelms/marketplace-source` repo.
 
 ## 2026-12-10
 
