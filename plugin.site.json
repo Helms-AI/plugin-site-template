@@ -69,6 +69,11 @@
       "summary": "The public plugin-full pack supplies plugin authoring, documentation, UI and deployment rules."
     },
     {
+      "kind": "tool",
+      "name": "configure:deploy",
+      "summary": "Configure the site and align existing npm lockfile names and versions without changing dependencies."
+    },
+    {
       "kind": "deploy",
       "name": "deploy-site.yml",
       "summary": "Tests every site, then publishes verified builds from main using GitHub Actions secrets. The template only builds."

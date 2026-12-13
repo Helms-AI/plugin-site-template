@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Local deployment configurator built into the plugin website template.
 // Replaces all templated placeholder values in deploy.config.json, wrangler.jsonc,
-// plugin.site.json, package.json, index.html, and local .github/workflows/*.yml
+// plugin.site.json, package.json, existing npm locks, index.html, and local .github/workflows/*.yml
 // with repo-specific values, then immediately runs validate-deploy-config.mjs.
 
 import { execFileSync } from 'node:child_process';
@@ -458,6 +458,36 @@ ${blocks}
 `;
 }
 
+/** @typedef {{ name: string, version: string }} PackageIdentity */
+
+/**
+ * @param {string} file
+ * @param {PackageIdentity} identity
+ * @returns {string | undefined}
+ */
+function alignedLock(file, identity) {
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!stat) return;
+  if (!stat.isFile() || stat.nlink !== 1) throw new Error('Expected a regular npm lockfile at ' + file);
+  /** @type {unknown} */
+  const lock = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!lock || typeof lock !== 'object' || Array.isArray(lock)) throw new Error('Invalid npm lockfile at ' + file);
+  const roots = [lock];
+  if ('packages' in lock) {
+    const packages = lock.packages;
+    if (!packages || typeof packages !== 'object' || Array.isArray(packages)) throw new Error('Invalid packages in ' + file);
+    const root = '' in packages ? packages[''] : Object.assign(packages, { '': {} })[''];
+    if (!root || typeof root !== 'object' || Array.isArray(root)) {
+      throw new Error('Invalid root package in ' + file);
+    }
+    roots.push(root);
+  }
+  if (roots.every((root) => 'name' in root && root.name === identity.name &&
+    'version' in root && root.version === identity.version)) return;
+  for (const root of roots) Object.assign(root, identity);
+  return JSON.stringify(lock, null, 2) + '\n';
+}
+
 export function configureDeploy({
   siteDir,
   repoRoot: explicitRepoRoot,
@@ -472,6 +502,7 @@ export function configureDeploy({
   orgDepDirs,
   commitMode,
   dryRun = false,
+  canWrite = () => true,
 } = {}) {
   const absSite = path.resolve(siteDir || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   const existingDeploy = readJson(path.join(absSite, 'deploy.config.json')) || {};
@@ -664,52 +695,51 @@ export function configureDeploy({
 
   const touched = [];
   if (!dryRun) {
-    fs.writeFileSync(path.join(absSite, 'deploy.config.json'), `${JSON.stringify(nextDeployCfg, null, 2)}\n`, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'deploy.config.json')));
+    /** @type {Map<string, string>} */
+    const pending = new Map();
+    /** @param {string} file @param {string} content @returns {void} */
+    function plan(file, content) {
+      if (canWrite(file)) pending.set(file, content);
+    }
 
-    fs.writeFileSync(path.join(absSite, 'wrangler.jsonc'), nextWrangler, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'wrangler.jsonc')));
-
-    fs.writeFileSync(path.join(absSite, 'plugin.site.json'), `${JSON.stringify(nextSiteCfg, null, 2)}\n`, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'plugin.site.json')));
-
-    fs.writeFileSync(path.join(absSite, 'package.json'), `${JSON.stringify(nextPkg, null, 2)}\n`, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'package.json')));
+    plan(path.join(absSite, 'deploy.config.json'), JSON.stringify(nextDeployCfg, null, 2) + '\n');
+    plan(path.join(absSite, 'wrangler.jsonc'), nextWrangler);
+    plan(path.join(absSite, 'plugin.site.json'), JSON.stringify(nextSiteCfg, null, 2) + '\n');
+    const packagePath = path.join(absSite, 'package.json');
+    plan(packagePath, JSON.stringify(nextPkg, null, 2) + '\n');
+    if (pending.has(packagePath)) {
+      for (const name of ['package-lock.json', 'npm-shrinkwrap.json']) {
+        const file = path.join(absSite, name);
+        if (!canWrite(file)) continue;
+        const content = alignedLock(file, { name: nextPkg.name, version: nextPkg.version });
+        if (content !== undefined) pending.set(file, content);
+      }
+    }
 
     const htmlPath = path.join(absSite, 'index.html');
     if (fs.existsSync(htmlPath)) {
       const html = fs.readFileSync(htmlPath, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${nextSiteCfg.displayName}</title>`);
-      fs.writeFileSync(htmlPath, html, 'utf8');
-      touched.push(path.relative(repoRoot, htmlPath));
+      plan(htmlPath, html);
     }
 
     const wfDir = path.join(repoRoot, '.github', 'workflows');
-    fs.mkdirSync(wfDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(wfDir, 'deploy-site.yml'),
-      renderLocalDeployWorkflow({ sitePath: sitePathRel, pluginPath: pluginPathRel }),
-      'utf8',
-    );
-    touched.push('.github/workflows/deploy-site.yml');
-
-    fs.writeFileSync(
-      path.join(wfDir, 'sync-ryanhelms-deps.yml'),
-      renderLocalSyncDepsWorkflow({
-        sitePath: sitePathRel,
-        dirs: resolvedDirs,
-        commitMode: resolvedCommitMode,
-      }),
-      'utf8',
-    );
-    touched.push('.github/workflows/sync-ryanhelms-deps.yml');
-
-    const dependabotPath = path.join(repoRoot, '.github', 'dependabot.yml');
-    fs.writeFileSync(dependabotPath, renderDependabotConfig({
+    plan(path.join(wfDir, 'deploy-site.yml'), renderLocalDeployWorkflow({ sitePath: sitePathRel, pluginPath: pluginPathRel }));
+    plan(path.join(wfDir, 'sync-ryanhelms-deps.yml'), renderLocalSyncDepsWorkflow({
+      sitePath: sitePathRel,
+      dirs: resolvedDirs,
+      commitMode: resolvedCommitMode,
+    }));
+    plan(path.join(repoRoot, '.github', 'dependabot.yml'), renderDependabotConfig({
       sitePath: sitePathRel,
       hasRootPackageJson: hasRootPkg,
       githubPackageDirs: githubPackageDirectories(repoRoot, sitePathRel),
-    }), 'utf8');
-    touched.push('.github/dependabot.yml');
+    }));
+
+    for (const [file, content] of pending) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, content, 'utf8');
+      touched.push(path.relative(repoRoot, file));
+    }
   }
 
   const validation = dryRun
