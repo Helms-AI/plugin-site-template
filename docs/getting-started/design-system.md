@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-13T01:04:23Z"
-stale_after: "2027-06-13T01:04:23Z"
+  at: "2026-12-13T01:33:25Z"
+stale_after: "2027-06-13T01:33:25Z"
 ---
 
 # Use Helms on another site
@@ -32,6 +32,8 @@ For grouped commands, prefix the displayed subcommand with its group and a space
 When a block contains several independently useful operations, add `steps` to its catalog entry. Each step needs the original `command` and a matching `harnessPrompt`. The selector preserves the full example and lets readers copy one operation. Keep scripts, shell continuations and dependent setup together.
 
 ## Plugin sites
+
+The **Open Source** link in the site header opens the [Helms AI directory](https://helms.ai/open-source/) in the same tab. The fragment comes from the plugin name in `plugin.site.json`. Use the same name for its entry in the directory. Custom pages that render `PluginSiteTemplate` directly can add `openSourceLink(config.name)` from `src/templates/GuideSite.tsx` to `extraNavLinks`. Stock pages and guide extensions include the link automatically.
 
 Use the [stock page or guide extension](overview.md#stock-and-guide-sites) and [configure deployment](configuration.md) for the new plugin. The template uses `@helms-ai/docs` for the browser, search and documentation build. Keep `src/main.tsx` and its license links, the site's `App.tsx`, package files and configuration under the site's control.
 
