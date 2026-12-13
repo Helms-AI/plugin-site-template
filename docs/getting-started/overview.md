@@ -6,8 +6,8 @@ status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-13T01:42:56Z"
-stale_after: "2027-06-13T01:42:56Z"
+  at: "2026-12-13T05:56:33Z"
+stale_after: "2027-06-13T05:56:33Z"
 ---
 
 # Template Overview
@@ -91,7 +91,7 @@ Each site's `sync-ryanhelms-deps.yml` workflow runs on the package publication d
 
 ## Rulebook Hub & Pre-Commit Docs-Sync
 
-- `.rules/` is subscribed to `ryanhelms/plugin-site-rulebook-hub` (`npm run check:rules`).
+- Both `.rules/config.json` and `deploy.config.json` select the public `plugin-full` pack from [ryanhelms/rulebook-global-hub](https://github.com/ryanhelms/rulebook-global-hub). Review the commit and file hashes in `.rules/hub-lock.json` when refreshing the pack. Rulebook 0.8.0 imports `AGENTS.md` through `.claude/rules/rulebook-agent-instructions.md` so project instructions stay out of the plugin root. Check generated files with `npm run check:rules`.
 - Activate local pre-commit checks with `npm run hooks:install` (sets `core.hooksPath=.githooks`), running `scripts/check-docs-precommit.mjs` on every commit to enforce OKF 0.2 conformance, rulebook sync, version parity, and staged code-to-docs parity.
 
 ## Next Steps

@@ -1,5 +1,9 @@
 # Documentation Log
 
+## 2026-12-13
+
+- Switched the [project and site](getting-started/overview.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
+
 ## 2026-12-12
 
 - Documented [product logos and interactive heroes](getting-started/design-system.md#product-logos-and-interactive-heroes), including the view switch and static fallback.
@@ -37,4 +41,4 @@
 - Updated `scripts/validate-deploy-config.mjs` to support Rulebook v3 multi-hub `hubs[]` subscriptions (with legacy v1/v2 migration warnings) and migrated repository `.rules/` and `.rules/sync.mjs` to Rulebook `0.3.0` config v3 / lockfile v2.
 - Initialized canonical OKF 0.2 documentation bundle powered by `@ryanhelms/docs` and `@ryanhelms/ui@0.16.0`.
 - Added interactive Obsidian-style Knowledge Graph (`/docs/graph`), collapsible/pinnable per-URL rails, BM25 search (`⌘K`), SHA-256 provenance verification, and `/llms.txt` agent endpoints.
-- Subscribed `.rules/` to `ryanhelms/plugin-site-rulebook-hub` and added `.githooks/pre-commit` + `scripts/check-docs-precommit.mjs` for commit-time docs-code parity and OKF validation.
+- Subscribed `.rules/` to the former site hub and added `.githooks/pre-commit` + `scripts/check-docs-precommit.mjs` for commit-time docs-code parity and OKF validation.
