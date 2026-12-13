@@ -34,7 +34,7 @@
       }
     ]
   },
-  "NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.2": "Use my GitHub CLI credentials to install Helms AI tokens ^0.15.2 and UI ^0.19.2 without exposing the token.",
+  "NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.4": "Use my GitHub CLI credentials to install Helms AI tokens ^0.15.2 and UI ^0.19.4 without exposing the token.",
   "NODE_AUTH_TOKEN=$(gh auth token) npm ci\nnpm run design:export -- --write site /path/to/site/public\nnpm run design:export -- --check site /path/to/site/public": {
     "harnessPrompt": "Install the locked dependencies with my GitHub credentials. Export the site styles into /path/to/site/public and check them against the source.",
     "steps": [

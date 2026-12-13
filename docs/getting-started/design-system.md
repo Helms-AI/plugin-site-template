@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-12T23:15:00Z"
-stale_after: "2027-06-12T23:15:00Z"
+  at: "2026-12-13T01:04:23Z"
+stale_after: "2027-06-13T01:04:23Z"
 ---
 
 # Use Helms on another site
@@ -65,7 +65,7 @@ Use the versions in the template's `package-lock.json` for a reproducible starti
 For example, the following installs the Helms v3 package lines in an npm project.
 
 ```sh
-NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.2
+NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.4
 ```
 
 For a React 19 app using Vite, import these sheets before local styles. Use the React components exported by `@helms-ai/ui`. The 0.19 components still read some compatibility variables from `tokens/index.css`, including control sizes and density. Follow the [entry point](https://github.com/Helms-AI/plugin-site-template/blob/main/src/main.tsx) for the three license imports and links.

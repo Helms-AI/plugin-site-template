@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Updated the [install example](getting-started/design-system.md) and its matching request to use the command tabs from `@helms-ai/ui` 0.19.4.
+
 - Made [harness-first command examples](getting-started/design-system.md#write-harness-first-examples) the default in the site template and documentation. Readers can choose individual steps in a sequence.
 
 - Pointed the [site defaults](getting-started/overview.md) at Helms-AI/marketplace and retained the installed catalog identifier.
