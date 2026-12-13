@@ -71,7 +71,7 @@
     {
       "kind": "deploy",
       "name": "deploy-site.yml",
-      "summary": "Builds the template and deploys configured sites to Cloudflare on push to main."
+      "summary": "Tests every site, then publishes verified builds from main using GitHub Actions secrets. The template only builds."
     }
   ],
   "quickstart": [

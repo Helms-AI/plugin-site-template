@@ -6,8 +6,8 @@ status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-12T22:10:00Z"
-stale_after: "2027-06-12T22:10:00Z"
+  at: "2026-12-13T01:34:23Z"
+stale_after: "2027-06-13T01:34:23Z"
 ---
 
 # Template Overview
@@ -95,4 +95,4 @@ Each site's `sync-ryanhelms-deps.yml` workflow runs on the package publication d
 ## Next Steps
 
 - Review [Deployment Configuration](configuration.md) to bind a plugin repo to its Cloudflare domain and read-only plugin mounts.
-- Read [Deployment Architecture](../architecture/deployment.md) to understand how version resolution, vault secrets, and rulebook sync run automatically in CI.
+- Read [Deployment Architecture](../architecture/deployment.md) to understand how GitHub Actions checks the site version, uses deployment credentials and verifies rulebook sync.
