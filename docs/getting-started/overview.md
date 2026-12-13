@@ -6,8 +6,8 @@ status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-13T05:56:33Z"
-stale_after: "2027-06-13T05:56:33Z"
+  at: "2026-12-13T15:00:00Z"
+stale_after: "2027-06-13T15:00:00Z"
 ---
 
 # Template Overview
@@ -80,6 +80,18 @@ The command compares these six files relative to each site root.
 - `src/DesignSystem.spec.ts`
 
 It also checks the dependency ranges for `@helms-ai/tokens`, `@helms-ai/ui` and `@helms-ai/docs`, the stylesheet order and the font license imports. Reconcile package and entry point differences before running `--write`.
+
+For Plugin Forge, ask your harness to compare the Forge site and scaffold with the pinned template checkout and return a read-only JSON report.
+
+```sh
+npm run --silent sync:design -- --check --json ../plugin-forge/site ../plugin-forge/templates/site
+```
+
+Run from a full Git checkout. Save the `template` object from a clean run alongside the adoption record. Schema version 1 includes the full Git revision, whether the sync script or design inputs are dirty, whether history is shallow, the required dependency ranges and imports, and SHA-256 hashes of the six shared files. The revision identifies the comparison source. It cannot establish which commit originally generated a site.
+
+The `sites` array follows argument order, with duplicate directories removed and paths relative to the working directory. Each result includes `inSync`, package names in `dependencyDrift`, `importsMatch` and each file’s `actualSha256` (null if missing). A file can be `current`, `missing`, `previous` (matches available history at that path) or `custom-or-unknown`. Review unknown files manually, especially with shallow history. A previous match still needs a clean target before writing.
+
+JSON mode only checks. Exit 0 means all sites match, 1 means drift and 2 means an error reported on stderr. Use `--silent` with npm to keep stdout parseable.
 
 Write mode checks all targets before copying. It can create missing files. To replace an existing file, the file must be clean in Git and match a previous template revision at that path. The command leaves package manifests, lockfiles, `src/main.tsx`, product content and deployment settings untouched. Repeat the check after syncing and run the site's typecheck, tests and build.
 
