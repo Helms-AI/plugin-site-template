@@ -6,8 +6,8 @@ status: stable
 tags: [overview, template, okf, helms-ui]
 generated:
   by: "process:codex"
-  at: "2026-12-13T01:34:23Z"
-stale_after: "2027-06-13T01:34:23Z"
+  at: "2026-12-13T01:42:56Z"
+stale_after: "2027-06-13T01:42:56Z"
 ---
 
 # Template Overview
@@ -15,6 +15,8 @@ stale_after: "2027-06-13T01:34:23Z"
 Use `Helms-AI/marketplace` as the GitHub repository and preserve `ryanhelms` as the installed catalog alias.
 
 `plugin-site-template` is the canonical static website shell for every `Helms-AI/marketplace` plugin. Every deployed plugin site shares the same Helms Operator Console design system and verifiable documentation browser while staying zero-backend static HTML/JS/CSS on Cloudflare Workers Static Assets.
+
+The primary header spans the viewport. Desktop tools and the site identity sit one `--space-5` inset from the edges. Page content keeps its own maximum width. Narrow screens retain the compact spacing and second navigation row.
 
 ## Shared Package Stack
 
