@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Added a read-only [design sync report](getting-started/overview.md#sync-the-shared-files) for Plugin Forge with template revision, file hashes and local differences.
 - Switched the [project and site](getting-started/overview.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
 
 ## 2026-12-12

@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -57,6 +58,41 @@ describe('template design sync', () => {
     expect(run('--write', root).stdout).toContain('in sync');
   });
 
+  it('reports reproducible provenance and drift without writing to either target', () => {
+    const root = site();
+    const css = join(root, style);
+    writeFileSync(css, '/* local */');
+    saveStyle(root);
+    writeFileSync(join(root, 'package.json'), '{"dependencies":{}}');
+    writeFileSync(join(root, 'src/main.tsx'), '// product entry');
+    expect(run('--write', '--json', root).status).toBe(2);
+    const check = run('--check', '--json', template, root);
+    expect(check.status, check.stderr).toBe(1);
+    expect(check.stdout).toBe(run('--json', template, root).stdout);
+    const report: unknown = JSON.parse(check.stdout);
+    const sha256 = createHash('sha256').update(readFileSync(join(template, style))).digest('hex');
+    expect(report).toMatchObject({
+      schemaVersion: 1,
+      template: {
+        revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: template, env, encoding: 'utf8' }).trim(),
+        files: expect.arrayContaining([{ path: style, sha256 }]),
+      },
+      sites: [
+        { site: '.', inSync: true, files: expect.arrayContaining([
+          { path: style, status: 'current', actualSha256: sha256 },
+        ]) },
+        { inSync: false, importsMatch: false, dependencyDrift: ['@helms-ai/docs', '@helms-ai/tokens', '@helms-ai/ui'],
+          files: expect.arrayContaining([
+            { path: style, status: 'custom-or-unknown', actualSha256: createHash('sha256').update('/* local */').digest('hex') },
+            { path: shell, status: 'missing', actualSha256: null },
+          ]) },
+      ],
+    });
+    expect(run('--json', template).status).toBe(0);
+    expect(readFileSync(css, 'utf8')).toBe('/* local */');
+    expect(existsSync(join(root, shell))).toBe(false);
+  });
+
   it('reports outdated packages, CSS order and missing licenses without touching any site', () => {
     const first = site();
     const root = site();
@@ -97,6 +133,14 @@ describe('template design sync', () => {
     const script = join(previous, 'scripts/sync-design.mts');
     copyFileSync(join(template, 'scripts/sync-design.mts'), script);
     writeFileSync(join(previous, style), '/* next shared style */');
+    const check = spawnSync(process.execPath, [script, '--json', target], { encoding: 'utf8', env });
+    expect(check.status, check.stderr).toBe(1);
+    const report: unknown = JSON.parse(check.stdout);
+    expect(report).toMatchObject({
+      template: { dirty: true },
+      sites: [{ files: expect.arrayContaining([expect.objectContaining({ path: style, status: 'previous' })]) }],
+    });
+    expect(readFileSync(join(target, style))).toEqual(readFileSync(join(template, style)));
     const result = spawnSync(process.execPath, [script, '--write', target], { encoding: 'utf8', env });
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(join(target, style), 'utf8')).toBe('/* next shared style */');

@@ -41,7 +41,7 @@
     {
       "kind": "design",
       "name": "@helms-ai/ui",
-      "summary": "Shared Helms components, dark and light themes, locally served fonts and license notices from GitHub Packages."
+      "summary": "Shared Helms components, dark and light themes, locally served fonts and license notices from GitHub Packages. Design sync reports template provenance and drift in JSON."
     },
     {
       "kind": "docs",

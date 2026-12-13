@@ -1,4 +1,5 @@
 {
+  "npm run --silent sync:design -- --check --json ../plugin-forge/site ../plugin-forge/templates/site": "Compare the Plugin Forge site and scaffold with the pinned template and return the JSON design report without writing files.",
   "npm run configure:deploy -- \\\n  --name my-plugin \\\n  --domain my-plugin.helms.ai": "Configure the deployment for my-plugin at my-plugin.helms.ai.",
   "npm run validate:deploy\nnpm run typecheck\nnpm test\nnpm run build": {
     "harnessPrompt": "Validate the deployment settings, check types, run the tests and build the site.",

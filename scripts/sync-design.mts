@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Run from the canonical template checkout. No discovery, dependency updates or deployment.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const template = resolve(import.meta.dirname, '..');
 const managed = [
@@ -72,6 +73,52 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', ['--no-optional-locks', '--no-lazy-fetch', ...args], { cwd, encoding: 'utf8', env }).trim();
 }
 
+interface DesignFile {
+  readonly path: DesignPath;
+  readonly sha256: string;
+}
+interface FileComparison {
+  readonly path: DesignPath;
+  readonly actualSha256: string | null;
+  readonly status: 'current' | 'missing' | 'previous' | 'custom-or-unknown';
+}
+interface SiteReport {
+  readonly site: string;
+  readonly inSync: boolean;
+  readonly dependencyDrift: readonly string[];
+  readonly importsMatch: boolean;
+  readonly files: readonly FileComparison[];
+}
+interface DesignReport {
+  readonly schemaVersion: 1;
+  readonly template: {
+    readonly revision: string;
+    readonly dirty: boolean;
+    readonly shallow: boolean;
+    readonly dependencies: Readonly<Record<string, string>>;
+    readonly imports: readonly string[];
+    readonly files: readonly DesignFile[];
+  };
+  readonly sites: readonly SiteReport[];
+}
+
+function digest(bytes: Buffer): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+function knownVersion(root: string, name: DesignPath, revision: string): boolean {
+  const blob = git(template, 'hash-object', '--no-filters', '--', join(root, name));
+  const history = git(template, 'rev-list', '--objects', revision, '--', name);
+  return history.split('\n').includes(blob + ' ' + name);
+}
+
+function compare({ root, name, before, after }: Update, revision: string): FileComparison {
+  if (!before) return { path: name, actualSha256: null, status: 'missing' };
+  const status = before.equals(after) ? 'current'
+    : knownVersion(root, name, revision) ? 'previous' : 'custom-or-unknown';
+  return { path: name, actualSha256: digest(before), status };
+}
+
 // A committed customization is clean in Git too. Only a byte-identical prior
 // version of the same template path may be replaced.
 function checkWritable({ root, name, before }: Update): void {
@@ -80,38 +127,63 @@ function checkWritable({ root, name, before }: Update): void {
     throw new Error('Dirty path: ' + path);
   }
   if (!before) return;
-  const blob = git(root, 'hash-object', '--no-filters', '--', name);
-  const history = git(template, 'rev-list', '--objects', 'HEAD', '--', name);
-  if (!history.split('\n').includes(blob + ' ' + name)) throw new Error('Custom file: ' + path);
+  if (!knownVersion(root, name, 'HEAD')) throw new Error('Custom file: ' + path);
 }
 
 function run(args: readonly string[]): number {
   const write = args[0] === '--write';
-  const sites = write || args[0] === '--check' ? args.slice(1) : args;
+  const targets = write || args[0] === '--check' ? args.slice(1) : args;
+  const json = !write && targets[0] === '--json';
+  const sites = json ? targets.slice(1) : targets;
   if (!sites.length || sites.some((path) => !path || path.startsWith('-'))) {
-    throw new Error('Usage: node scripts/sync-design.mts [--check|--write] <site-dir>...');
+    throw new Error('Usage: node scripts/sync-design.mts [--check [--json]|--write] <site-dir>...');
   }
   const deps = packages(template);
   const expected = imports(template);
   if (deps.size !== 3 || expected.length < 8) throw new Error('Incomplete canonical design inputs');
+  const canonical = managed.map((name) => ({ name, after: required(template, name) }));
+  const revision = json ? git(template, 'rev-parse', '--verify', 'HEAD') : undefined;
+  const reports: SiteReport[] = [];
   const updates: Update[] = [];
   let blocked = false;
   for (const root of new Set(sites.map((site) => resolve(site)))) {
     const actual = packages(root);
     const issues: string[] = [];
+    const dependencyDrift: string[] = [];
     for (const [name, version] of deps) {
-      if (actual.get(name) !== version) issues.push('package.json requires ' + name + '@' + version);
+      if (actual.get(name) === version) continue;
+      dependencyDrift.push(name);
+      issues.push('package.json requires ' + name + '@' + version);
     }
-    if (imports(root).join('\n') !== expected.join('\n')) issues.push('src/main.tsx CSS or font license imports');
+    const importsMatch = imports(root).join('\n') === expected.join('\n');
+    if (!importsMatch) issues.push('src/main.tsx CSS or font license imports');
     if (issues.length) blocked = true;
-    for (const name of managed) {
-      const after = required(template, name);
+    const files: FileComparison[] = [];
+    for (const { name, after } of canonical) {
       const before = read(root, name);
+      if (revision) files.push(compare({ root, name, before, after }, revision));
       if (before?.equals(after)) continue;
       issues.push(name);
       updates.push({ root, name, before, after });
     }
-    console.log(root + ' — ' + (issues.join(', ') || 'in sync'));
+    if (revision) {
+      reports.push({ site: relative(process.cwd(), root) || '.', inSync: !issues.length, dependencyDrift, importsMatch, files });
+    } else console.log(root + ' — ' + (issues.join(', ') || 'in sync'));
+  }
+  if (revision) {
+    const report: DesignReport = {
+      schemaVersion: 1,
+      template: {
+        revision,
+        dirty: Boolean(git(template, 'status', '--porcelain', '--', ...managed, 'package.json', 'src/main.tsx', 'scripts/sync-design.mts')),
+        shallow: git(template, 'rev-parse', '--is-shallow-repository') === 'true',
+        dependencies: Object.fromEntries(deps),
+        imports: expected,
+        files: canonical.map(({ name, after }) => ({ path: name, sha256: digest(after) })),
+      },
+      sites: reports,
+    };
+    console.log(JSON.stringify(report, null, 2));
   }
   if (blocked) {
     if (write) console.error('No files written. Align site-owned dependencies and imports first.');
