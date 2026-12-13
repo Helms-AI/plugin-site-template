@@ -1,3 +1,4 @@
+import type { RulebookSubscription } from '../scripts/configure-deploy.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,6 +13,24 @@ import { setupGithubDeploy } from '../scripts/setup-github-deploy.mjs';
 import { parseDependabotSecretRefs, validateDeployConfig } from '../scripts/validate-deploy-config.mjs';
 
 describe('Local deployment configuration and validation', () => {
+  const hub = 'rulebook-global-hub';
+  const remote = 'https://github.com/ryanhelms/rulebook-global-hub.git';
+  const packs = ['plugin-full'];
+  const subscription: RulebookSubscription = { hub, remote, packs, checkInCi: true };
+
+  it('defaults new sites to the public subscription and preserves explicit pack choices', () => {
+    const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-rulebook-'));
+    try {
+      const options = { siteDir, pluginName: 'demo', repository: 'https://github.com/Helms-AI/demo', dryRun: true };
+      expect(configureDeploy(options).config.rulebook).toEqual(subscription);
+      const custom = { ...subscription, packs: ['base'], checkInCi: false };
+      fs.writeFileSync(path.join(siteDir, 'deploy.config.json'), JSON.stringify({ rulebook: custom }));
+      expect(configureDeploy(options).config.rulebook).toEqual(custom);
+    } finally {
+      fs.rmSync(siteDir, { recursive: true, force: true });
+    }
+  });
+
   it.each(['.', 'site'])('isolates deployment secrets from builds and guards main for %s', (sitePath: string) => {
     const lines = renderLocalDeployWorkflow({ sitePath }).split('\n').map((line) => line.trim());
     const validator = sitePath === '.'
@@ -100,6 +119,7 @@ describe('Local deployment configuration and validation', () => {
       expect(res.config.cloudflare.workerName).toBe('my-cool-plugin-site');
       expect(res.config.cloudflare.customDomain).toBe('my-cool-plugin.helms.ai');
       expect(res.config).not.toHaveProperty('vault');
+      expect(res.config.rulebook).toEqual(subscription);
       expect(res.config.requiredSecrets).toEqual(['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']);
 
       const dependabotRefs = parseDependabotSecretRefs(path.join(tmp, '.github', 'dependabot.yml'));
@@ -145,7 +165,7 @@ describe('Local deployment configuration and validation', () => {
             harnesses: ['claude', 'codex', 'antigravity'],
             hubs: [
               { enabled: true, name: 'org-base-hub', packs: ['base'], include: [], exclude: [] },
-              { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'], include: [], exclude: [] },
+              { enabled: true, name: 'rulebook-global-hub', packs: ['plugin-full'], include: [], exclude: [] },
             ],
           },
           null,
@@ -164,7 +184,7 @@ describe('Local deployment configuration and validation', () => {
             version: 2,
             initialized: true,
             scope: 'project',
-            hub: { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'] },
+            hub: { enabled: true, name: 'rulebook-global-hub', packs: ['plugin-full'] },
           },
           null,
           2,
