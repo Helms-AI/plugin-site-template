@@ -4,6 +4,8 @@
 
 - Added the [Open Source header link](getting-started/design-system.md#plugin-sites) to plugin homepages, documentation and custom guides.
 
+- Switched [deployment](architecture/deployment.md) to GitHub Actions secret selection, read-only setup checks and a separate release job. Dependabot and the package workflows now use repository access grants.
+
 - Updated the [install example](getting-started/design-system.md) and its matching request to use the command tabs from `@helms-ai/ui` 0.19.4.
 
 - Made [harness-first command examples](getting-started/design-system.md#write-harness-first-examples) the default in the site template and documentation. Readers can choose individual steps in a sequence.
@@ -13,7 +15,7 @@
 - Scoped [Dependabot registry access](architecture/deployment.md) to npm directories configured for GitHub Packages.
 - Added [site enrollment steps](getting-started/design-system.md) for package access, app setup and publisher notifications.
 - Updated [package sync](architecture/deployment.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.
-- Updated [package setup](architecture/deployment.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.
+- Updated [package setup](architecture/deployment.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm.
 
 - Added [design system adoption instructions](getting-started/design-system.md) and `design:export` for sites that serve static assets.
 - Updated the [deployment workflow](architecture/deployment.md) and its generator to keep `Helms-AI/plugin-site-template` exempt from Cloudflare deployment.

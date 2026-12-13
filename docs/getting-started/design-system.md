@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-13T01:33:25Z"
-stale_after: "2027-06-13T01:33:25Z"
+  at: "2026-12-13T01:45:42Z"
+stale_after: "2027-06-13T01:45:42Z"
 ---
 
 # Use Helms on another site
@@ -50,7 +50,7 @@ Review differences before a [design sync](overview.md#sync-the-shared-files). A 
 
 Start with the current [package workflow](../architecture/deployment.md) on the default branch. Ask the organization owner to approve access for the new repository.
 
-1. Give Actions and Dependabot read access to the packages through their respective `PACKAGES_READ_TOKEN` secrets. Verify a clean install and build.
+1. Give the repository Read access in each package’s **Manage Actions access** settings. Verify a clean install and build. Check that Dependabot can resolve the same packages.
 2. Add the repository to the site sync app installation. For a public site, also select it for the `HELMS_SITE_APP_PRIVATE_KEY` organization secret. For a private site, provision that key as a repository Actions secret.
 3. On each relevant package publisher, append `Helms-AI/my-plugin` (using the actual repository name) to the comma-separated `PACKAGE_CONSUMER_REPOS` Actions variable. Keep the existing entries.
 4. Check the next `sync-ryanhelms-deps` run, review any pull request and confirm the deployed revision in `/version.json` after the update reaches `main`.
