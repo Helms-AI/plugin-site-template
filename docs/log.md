@@ -5,6 +5,7 @@
 - Added the [Open Source header link](getting-started/design-system.md#plugin-sites) to plugin homepages, documentation and custom guides.
 
 - Switched [deployment](architecture/deployment.md) to GitHub Actions secret selection, read-only setup checks and a separate release job. Dependabot and the package workflows now use repository access grants.
+- Let the [primary header](getting-started/overview.md) span the full desktop width while keeping narrow-screen controls and content spacing intact.
 
 - Updated the [install example](getting-started/design-system.md) and its matching request to use the command tabs from `@helms-ai/ui` 0.19.4.
 
