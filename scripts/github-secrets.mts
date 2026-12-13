@@ -22,11 +22,22 @@ export interface SecretReport {
 export type MetadataReader = (path: string, filter: string) => string;
 
 function githubReader(cwd: string): MetadataReader {
-  return (path, filter) => execFileSync('gh', ['api', path, '--paginate', '--jq', filter], {
+  const api = (args: readonly string[]): string => execFileSync('gh', ['api', ...args], {
     cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
+  return (path, filter) => {
+    if (filter === '.owner.type') {
+      const [, owner, name] = path.split('/');
+      if (!owner || !name) throw new Error('Invalid repository.');
+      return api([
+        'graphql', '-f', 'query=query($owner:String!,$name:String!){repository(owner:$owner,name:$name){owner{__typename}}}',
+        '-f', `owner=${owner}`, '-f', `name=${name}`, '--jq', '.data.repository.owner.__typename',
+      ]);
+    }
+    return api([path, '--paginate', '--jq', filter]);
+  };
 }
 
 function secretNames(read: MetadataReader, path: string): ReadonlySet<string> {
