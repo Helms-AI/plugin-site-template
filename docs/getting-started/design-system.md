@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-12T21:03:43Z"
-stale_after: "2027-06-12T21:03:43Z"
+  at: "2026-12-13T01:04:23Z"
+stale_after: "2027-06-13T01:04:23Z"
 ---
 
 # Use Helms on another site
@@ -20,6 +20,16 @@ stale_after: "2027-06-12T21:03:43Z"
 | Static host or independent build | Export a directory and link one stylesheet | Generate the next directory and change the asset URLs |
 
 The `@helms-ai/tokens` package generates both themes from `tokens.json`. The `@helms-ai/ui` package supplies fonts, CSS, HTML partials, behavior and React components. Put shared changes in those sources. Keep the product's mark, copy, routes and data with the product.
+
+## Write harness-first examples
+
+Each installer and quickstart needs a `harnessPrompt` with a concrete request for its exact `command`. Use `CommandExample` on interactive pages and update the prompt whenever a choice changes the command. **Ask your harness** opens first. **CLI** preserves the original command. **MCP** identifies a tool or protocol request. Include only verified equivalents.
+
+For published guides, add entries to `command-examples.json` beside `plugin.site.json`. Use the exact trimmed code as the key and the request as the value. For a tool with a CLI equivalent, supply an object with `harnessPrompt`, `command` and `mcp`. Describe each step in order, including dry runs and approval limits. Check inline references, tables, installation notes and lazy documentation as well as shell blocks. Keep output, configuration and source listings out of command tabs. Test keyboard selection, copy, deep links and narrow layouts.
+
+For grouped commands, prefix the displayed subcommand with its group and a space. Use `mcp:` before a bare tool name when it shares a table label with a shell command. Set `inline` to true on an explicit pair to mark a one-word command in prose. Check the corresponding task and arguments against the plugin source.
+
+When a block contains several independently useful operations, add `steps` to its catalog entry. Each step needs the original `command` and a matching `harnessPrompt`. The selector preserves the full example and lets readers copy one operation. Keep scripts, shell continuations and dependent setup together.
 
 ## Plugin sites
 
@@ -55,7 +65,7 @@ Use the versions in the template's `package-lock.json` for a reproducible starti
 For example, the following installs the Helms v3 package lines in an npm project.
 
 ```sh
-NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.2
+NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.4
 ```
 
 For a React 19 app using Vite, import these sheets before local styles. Use the React components exported by `@helms-ai/ui`. The 0.19 components still read some compatibility variables from `tokens/index.css`, including control sizes and density. Follow the [entry point](https://github.com/Helms-AI/plugin-site-template/blob/main/src/main.tsx) for the three license imports and links.

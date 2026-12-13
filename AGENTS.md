@@ -99,3 +99,4 @@ For harnesses without native path or topic rule loading (such as Codex), read th
 | `.rules/hub/plugin-site-rulebook-hub/workflows/cloudflare-static-deploy.md` | Path match | `**/wrangler.jsonc`, `**/deploy.config.json`, `.github/workflows/**` — Self-contained local Cloudflare Workers Static Assets deployment and pre-deploy config validation |
 | `.rules/hub/plugin-site-rulebook-hub/workflows/okf-documentation.md` | Path match | `docs/**`, `**/docs/**`, `**/deploy.config.json` — OKF 0.2 authoring schema, read-only plugin mounts, and CI documentation verification |
 | `.rules/hub/plugin-site-rulebook-hub/workflows/release-and-versioning.md` | Topic match | How to bump plugin and website versions in lockstep and release cleanly |
+| `.rules/stacks/harness-first-examples.md` | Path match | `src/**`, `docs/**`, `plugin.site.json`, `command-examples.json` — Default every site and documentation command to a matching harness request |
