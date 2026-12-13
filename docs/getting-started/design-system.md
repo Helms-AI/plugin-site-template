@@ -6,8 +6,8 @@ status: stable
 tags: [design-system, adoption, fonts, templates]
 generated:
   by: "process:codex"
-  at: "2026-12-13T01:45:42Z"
-stale_after: "2027-06-13T01:45:42Z"
+  at: "2026-12-13T02:00:00Z"
+stale_after: "2027-06-13T02:00:00Z"
 ---
 
 # Use Helms on another site
@@ -20,6 +20,14 @@ stale_after: "2027-06-13T01:45:42Z"
 | Static host or independent build | Export a directory and link one stylesheet | Generate the next directory and change the asset URLs |
 
 The `@helms-ai/tokens` package generates both themes from `tokens.json`. The `@helms-ai/ui` package supplies fonts, CSS, HTML partials, behavior and React components. Put shared changes in those sources. Keep the product's mark, copy, routes and data with the product.
+
+## Product logos and interactive heroes
+
+Keep the product’s own approved assets in `site/public/identity/`. Start with the artwork for the product slug and check its license, compact navigation symbol, illustrated logo, favicon, poster and link preview. Search the Helms AI design asset catalog when available. Use a published product page for visual reference if the catalog is unavailable.
+
+The template and Forge scaffold include an optional `ProductIdentity` component. Use the stock header and explorer until the product has its own approved artwork. To add a design, place the exported files in the identity folder and register the module and stylesheet in the site head. Set the favicon and the absolute HTTPS share image for that domain. Render `ProductIdentity` in the site entry alongside the app with the product slug and a meaningful scene description. The component reads `/identity/mark.svg` for navigation, `/identity/logo.svg` for the hero and the slug’s WebP for the poster. Keep the matching motion module and its license alongside `hero.js` and `hero.css`.
+
+The product demo and existing explorer share a view switch. Preserve the installer, guides, command examples and any custom routes. Check switching back from documentation, both themes, narrow widths, keyboard navigation and reduced motion. Confirm the poster appears with graphics disabled and that opening docs directly leaves the motion bundle unloaded.
 
 ## Write harness-first examples
 
