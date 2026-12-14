@@ -496,7 +496,7 @@ export function configureDeploy({
   displayName,
   repository,
   marketplace = 'Helms-AI/marketplace',
-  marketplaceAlias = 'ryanhelms',
+  marketplaceAlias = 'helms-ai',
   workerName,
   customDomain,
   orgDepDirs,
