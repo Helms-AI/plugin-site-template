@@ -20,7 +20,7 @@ describe('Plugin site template', () => {
   it('separates the GitHub marketplace from the installed catalog identifier', () => {
     for (const source of [config, deploy]) {
       expect(source.marketplace).toBe('Helms-AI/marketplace');
-      expect(source.marketplaceAlias).toBe('ryanhelms');
+      expect(source.marketplaceAlias).toBe('helms-ai');
     }
   });
 

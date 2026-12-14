@@ -12,7 +12,7 @@ stale_after: "2027-06-13T22:08:00Z"
 
 # Template Overview
 
-Use `Helms-AI/marketplace` as the GitHub repository and preserve `ryanhelms` as the installed catalog alias.
+Use `Helms-AI/marketplace` as the GitHub repository and use `helms-ai` as the installed catalog alias.
 
 `plugin-site-template` is the canonical static website shell for every `Helms-AI/marketplace` plugin. Every deployed plugin site shares the same Helms Operator Console design system and verifiable documentation browser while staying zero-backend static HTML/JS/CSS on Cloudflare Workers Static Assets.
 
