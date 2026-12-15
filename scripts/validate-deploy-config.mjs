@@ -271,6 +271,12 @@ export function validateDeployConfig({
     errors.push(`Missing or invalid ${path.relative(repoRoot, pkgPath)}`);
   } else {
     const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+    const deprecatedDeps = Object.keys(deps).filter((n) => n.startsWith('@ryanhelms/'));
+    if (deprecatedDeps.length > 0) {
+      errors.push(
+        `package.json uses deprecated @ryanhelms packages (${deprecatedDeps.join(', ')}); migrate to @helms-ai/*`,
+      );
+    }
     if (!deps['@helms-ai/tokens']) errors.push('package.json must depend on @helms-ai/tokens');
     if (!deps['@helms-ai/ui']) errors.push('package.json must depend on @helms-ai/ui');
     if (!deps['@helms-ai/docs']) errors.push('package.json must depend on @helms-ai/docs');
@@ -287,10 +293,50 @@ export function validateDeployConfig({
     errors.push('Missing .npmrc configuring @helms-ai:registry=https://npm.pkg.github.com');
   } else {
     const npmrc = fs.readFileSync(npmrcPath, 'utf8');
+    if (/@ryanhelms\s*:/.test(npmrc)) {
+      errors.push('.npmrc configures deprecated @ryanhelms registry scope; migrate to @helms-ai:registry=https://npm.pkg.github.com');
+    }
     if (!npmrc.includes('@helms-ai:registry=https://npm.pkg.github.com')) {
       errors.push('.npmrc must declare @helms-ai:registry=https://npm.pkg.github.com');
     }
     checks.push({ check: 'npmrc', ok: true });
+  }
+
+  // Design system & Helms-AI/design-assets identity gate
+  const mainEntryPath = path.join(absSite, 'src', 'main.tsx');
+  if (fs.existsSync(mainEntryPath)) {
+    const mainSrc = fs.readFileSync(mainEntryPath, 'utf8');
+    if (!mainSrc.includes('@helms-ai/tokens/index.css')) {
+      errors.push('src/main.tsx must import @helms-ai/tokens/index.css');
+    }
+    if (!mainSrc.includes('@helms-ai/ui/css/index.css')) {
+      errors.push('src/main.tsx must import @helms-ai/ui/css/index.css');
+    }
+    checks.push({ check: 'design-system-imports', ok: true });
+  }
+  if (
+    !allowTemplate &&
+    !needsConfiguration &&
+    String(deployCfg.cloudflare?.customDomain || '').endsWith('.helms.ai') &&
+    (fs.existsSync(mainEntryPath) || fs.existsSync(path.join(absSite, 'public')))
+  ) {
+    const identityDir = path.join(absSite, 'public', 'identity');
+    const hasMark =
+      fs.existsSync(path.join(identityDir, 'mark.svg')) || fs.existsSync(path.join(identityDir, 'icon.svg'));
+    if (!hasMark) {
+      warnings.push(
+        'Missing public/identity/{mark,icon}.svg brand artwork — generate via Helms-AI/design-assets (v2/source/capture.mts & manifest.mts).',
+      );
+    }
+    const hasSocialOrMedia =
+      fs.existsSync(path.join(identityDir, 'social.png')) ||
+      (fs.existsSync(identityDir) &&
+        fs.readdirSync(identityDir, { recursive: true }).some((f) => /\.(mp4|webp)$/i.test(String(f))));
+    if (!hasSocialOrMedia) {
+      warnings.push(
+        'Missing generated identity media (.webp poster, .mp4 demo, or social.png) in public/identity/ — run Helms-AI/design-assets capture & runtime pipeline.',
+      );
+    }
   }
 
   // Cross-check parent plugin manifest & .gitignore when site/ is inside a plugin repository
