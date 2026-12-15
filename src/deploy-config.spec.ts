@@ -327,3 +327,51 @@ describe('Dependabot registry scope', () => {
     }
   });
 });
+
+describe('Design system and identity enforcement gate', () => {
+  it('rejects deprecated @ryanhelms packages and missing @helms-ai CSS imports', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'site-design-gate-'));
+    try {
+      for (const f of ['deploy.config.json', 'wrangler.jsonc', 'plugin.site.json', 'package.json', '.npmrc', 'index.html']) {
+        fs.copyFileSync(path.join(process.cwd(), f), path.join(tmp, f));
+      }
+      configureDeploy({
+        siteDir: tmp,
+        repoRoot: tmp,
+        pluginName: 'gate-demo',
+        repository: 'https://github.com/Helms-AI/gate-demo',
+        customDomain: 'gate-demo.helms.ai',
+      });
+
+      const pkg = JSON.parse(fs.readFileSync(path.join(tmp, 'package.json'), 'utf8'));
+      pkg.dependencies['@ryanhelms/ui'] = '^0.1.0';
+      fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify(pkg, null, 2));
+
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'src', 'main.tsx'), "import './styles/site.css';\n");
+
+      const failed = validateDeployConfig({ siteDir: tmp, allowTemplate: false, skipRulebook: true });
+      expect(failed.ok).toBe(false);
+      expect(failed.errors.some((e: string) => /deprecated @ryanhelms packages/i.test(e))).toBe(true);
+      expect(failed.errors.some((e: string) => /@helms-ai\/tokens\/index\.css/.test(e))).toBe(true);
+      expect(failed.errors.some((e: string) => /@helms-ai\/ui\/css\/index\.css/.test(e))).toBe(true);
+      expect(failed.warnings.some((w: string) => /Helms-AI\/design-assets/.test(w))).toBe(true);
+
+      delete pkg.dependencies['@ryanhelms/ui'];
+      fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify(pkg, null, 2));
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'main.tsx'),
+        "import '@helms-ai/tokens/index.css';\nimport '@helms-ai/ui/css/index.css';\n",
+      );
+      fs.mkdirSync(path.join(tmp, 'public', 'identity'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'public', 'identity', 'mark.svg'), '<svg/>');
+      fs.writeFileSync(path.join(tmp, 'public', 'identity', 'social.png'), 'png');
+
+      const passed = validateDeployConfig({ siteDir: tmp, allowTemplate: false, skipRulebook: true });
+      expect(passed.ok).toBe(true);
+      expect(passed.warnings.filter((w: string) => /design-assets/i.test(w))).toEqual([]);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
